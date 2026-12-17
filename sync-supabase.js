@@ -78,6 +78,8 @@
     if (sess) { hideLogin(); resolveReady(sess.uid); } else showLogin();
   });
 
+  function diag(t) { var el = $('#syncDiag'); if (el) el.textContent = t; }
+
   /* ---------- db giả lập ---------- */
   function makeCollection() {
     var listeners = [], last = null, timer = null, busy = false, started = false;
@@ -90,7 +92,11 @@
       return rest('docs?select=id,data&order=id').then(function (rows) {
         var sig = JSON.stringify(rows);
         if (sig !== last) { last = sig; var snap = snapshotOf(rows); listeners.forEach(function (l) { l.next(snap); }); }
-      }).catch(function (e) { if (last === null) listeners.forEach(function (l) { if (l.err) l.err(e); }); })
+        diag('');
+      }).catch(function (e) {
+        diag('Chưa đồng bộ được: ' + (e.status ? 'máy chủ trả lỗi ' + e.status + (e.status === 404 ? ' (chưa tạo bảng docs?)' : e.status === 401 || e.status === 403 ? ' (đăng nhập hoặc quyền chưa đúng)' : '') : 'không kết nối được máy chủ'));
+        if (last === null) listeners.forEach(function (l) { if (l.err) l.err(e); });
+      })
         .then(function () { busy = false; });
     }
     function start() {

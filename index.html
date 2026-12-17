@@ -551,7 +551,7 @@ img { max-width: 100%; }
 </div>
 <input type="file" id="fileIn" class="file-in" accept=".csv,.json,.txt,text/csv,application/json,text/plain">
 
-<p class="foot-out"><button id="logoutBtn" type="button">Đăng xuất khỏi thiết bị này</button></p>
+<p class="foot-out"><span id="syncDiag" style="display:block;margin-bottom:6px;color:var(--ink-2);font-size:12.5px"></span><button id="logoutBtn" type="button">Đăng xuất khỏi thiết bị này</button></p>
 <script src="config.js"></script>
 <script src="sync-supabase.js"></script>
 <script>
@@ -749,6 +749,7 @@ img { max-width: 100%; }
     }
   }
   function seedFromFile() {
+    return Promise.resolve();  // bản độc lập: không nạp dữ liệu mẫu, dữ liệu chỉ đến từ tài khoản của bạn
     if (!window.fetch) return Promise.resolve();
     return fetch('data.json').then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(function (d) {
       var s = normalize(d);
@@ -1845,6 +1846,7 @@ img { max-width: 100%; }
 
   /* ---------- bản cập nhật dữ liệu (mỗi bản chỉ áp dụng một lần) ---------- */
   function applyPatches() {
+    return;  // bản độc lập: không có bản cập nhật dữ liệu kèm theo
     if (!window.fetch) return;
     fetch('patches.json').then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(function (list) {
       if (!Array.isArray(list)) return;
