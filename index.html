@@ -152,7 +152,7 @@ h2 { margin: 0; font-size: 16px; font-weight: 700; }
 .meter i { display: block; height: 100%; background: var(--chi); border-radius: 99px; transition: width .35s ease; }
 
 /* Add form */
-.add { box-shadow: var(--shadow); position: sticky; top: 16px; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+.add { box-shadow: var(--shadow); position: sticky; top: 16px; max-height: calc(100vh - var(--addTop, 16px) - 16px); max-height: calc(100dvh - var(--addTop, 16px) - 16px); overflow-y: auto; overscroll-behavior: contain; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
 .add.editing { border-color: var(--accent); }
 .form-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .close-sheet { display: none; }
@@ -323,6 +323,9 @@ details.done > summary { color: var(--ink-2); font-weight: 600; justify-content:
   .r-btns{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
   .hrow.editing{display:block}
   .dsec-h{font-size:18px;margin:10px 2px 0}
+  @media (min-width: 881px) {
+    .add .actions { position: sticky; bottom: 0; z-index: 2; background: var(--card); margin: 4px -18px -18px; padding: 12px 18px 18px; border-top: 1px solid var(--line); }
+  }
 </style><style>
 html { color-scheme: light; padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); }
 body { margin: 0; font: 14px/1.4 var(--font); background: var(--paper); color: var(--ink); }
@@ -553,6 +556,14 @@ img { max-width: 100%; }
 
 <p class="foot-out"><span id="syncDiag" style="display:block;margin-bottom:6px;color:var(--ink-2);font-size:12.5px"></span><button id="logoutBtn" type="button">Đăng xuất khỏi thiết bị này</button></p>
 <script>
+/* Máy tính: tấm nhập liệu bên trái luôn vừa phần màn hình còn lại bên dưới tiêu đề, nên nút Thêm luôn thấy được. */
+(function () {
+  var g = document.getElementById('mainGrid'), r = document.documentElement;
+  if (!g) return;
+  function top() { r.style.setProperty('--addTop', Math.max(16, Math.round(g.getBoundingClientRect().top)) + 'px'); }
+  window.addEventListener('scroll', top, { passive: true }); window.addEventListener('resize', top);
+  window.addEventListener('load', top); top(); setTimeout(top, 400);
+})();
 /* Điện thoại: khi bàn phím hiện, tấm nhập liệu co lại vừa phần màn hình còn thấy và ô đang gõ luôn nằm trong tầm nhìn. */
 (function () {
   var vv = window.visualViewport, r = document.documentElement;
