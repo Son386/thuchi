@@ -296,8 +296,8 @@ details.done > summary { color: var(--ink-2); font-weight: 600; justify-content:
 @media (max-width: 880px) {
   .grid { grid-template-columns: minmax(0, 1fr); }
   .add {
-    position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; top: auto;
-    border-radius: 18px 18px 0 0; max-height: 90vh; max-height: 90dvh; overflow-y: auto;
+    position: fixed; z-index: 30; left: 0; right: 0; bottom: var(--vkb, 0px); top: auto;
+    border-radius: 18px 18px 0 0; max-height: 90vh; max-height: min(90dvh, calc(var(--vvh, 100dvh) - 12px)); overflow-y: auto;
     padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
     padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
     transform: translateY(105%); visibility: hidden; transition: transform .25s ease, visibility 0s .25s;
@@ -552,6 +552,24 @@ img { max-width: 100%; }
 <input type="file" id="fileIn" class="file-in" accept=".csv,.json,.txt,text/csv,application/json,text/plain">
 
 <p class="foot-out"><span id="syncDiag" style="display:block;margin-bottom:6px;color:var(--ink-2);font-size:12.5px"></span><button id="logoutBtn" type="button">Đăng xuất khỏi thiết bị này</button></p>
+<script>
+/* Điện thoại: khi bàn phím hiện, tấm nhập liệu co lại vừa phần màn hình còn thấy và ô đang gõ luôn nằm trong tầm nhìn. */
+(function () {
+  var vv = window.visualViewport, r = document.documentElement;
+  if (!vv) return;
+  function upd() {
+    r.style.setProperty('--vvh', Math.round(vv.height) + 'px');
+    r.style.setProperty('--vkb', Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) + 'px');
+  }
+  vv.addEventListener('resize', upd); vv.addEventListener('scroll', upd); upd();
+  document.addEventListener('focusin', function (e) {
+    var p = document.getElementById('addPanel');
+    if (p && p.contains(e.target) && window.matchMedia('(max-width: 880px)').matches) {
+      setTimeout(function () { try { e.target.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (x) {} }, 320);
+    }
+  });
+})();
+</script>
 <script src="config.js"></script>
 <script src="sync-supabase.js"></script>
 <script>
