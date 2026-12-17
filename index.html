@@ -268,6 +268,9 @@ tfoot td { font-weight: 700; border-top: 2px solid var(--line); }
 .linkbtn { background: none; border: 0; padding: 4px 0; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
 .paid-box { display: flex; flex-direction: column; gap: 6px; }
 .paid-box input { width: 100%; box-sizing: border-box; }
+.paid-row { display: flex; gap: 8px; align-items: center; }
+.paid-row input { flex: 1; min-width: 0; }
+.paid-row .chip { flex: none; }
 .date-quick { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; margin-top: -4px; }
 #yearTable th:first-child, #yearTable td:first-child { position: sticky; left: 0; background: var(--card); }
 #yearTable tbody tr.go:hover td:first-child { background: var(--well); }
@@ -451,9 +454,9 @@ img { max-width: 100%; }
           <div class="paid-box">
             <button type="button" id="paidToggle" class="linkbtn" aria-expanded="false">＋ Đặt trước, đã trả tiền ngày khác</button>
             <div id="paidWrap" hidden>
-              <label for="paid">Ngày đã trả tiền</label>
-              <input id="paid" type="date">
-              <p class="hint">Ô "Ngày" phía trên là ngày đi, để khoản này nằm cùng các chi phí khác của chuyến đi.</p>
+              <label for="paid" id="paidLbl">Ngày đã trả tiền</label>
+              <div class="paid-row"><input id="paid" type="date"><button type="button" id="paidToday" class="chip s" hidden>Nhận hôm nay</button></div>
+              <p class="hint" id="paidHint"></p>
             </div>
           </div>
           <div>
@@ -713,6 +716,7 @@ img { max-width: 100%; }
     };
     if (/^\d{4}-\d{2}$/.test(t.p || '')) out.p = t.p;
     if (ISO.test(t.paid || '') && t.paid !== date) out.paid = t.paid;
+    if (t.pend === true && out.type === 'THU' && !out.paid) out.pend = true;
     return out;
   }
   function cleanDebt(d) {
@@ -862,6 +866,8 @@ img { max-width: 100%; }
     if (!list.length) note = ui.view === 'month' ? 'Chưa có giao dịch nào trong tháng này.' : 'Chưa có giao dịch nào trong năm này.';
     else if (s.thu > 0) note = s.chi > s.thu ? 'Chi vượt thu ' + fmt(s.chi - s.thu) + ' ₫.' : 'Đã chi ' + Math.round(s.chi / s.thu * 100) + '% số thu.';
     else note = 'Chưa ghi khoản thu nào.';
+    var pn = list.filter(function (t) { return t.pend; }), ps = pn.reduce(function (a, t) { return a + t.amount; }, 0);
+    if (pn.length) note += ' Chưa về tay: ' + fmt(ps) + ' ₫ (' + pn.length + ' khoản).';
     $('#heroNote').textContent = note;
     $('#sumThu').replaceChildren(fmt(s.thu), h('small', { text: ' ₫' }));
     $('#sumChi').replaceChildren(fmt(s.chi), h('small', { text: ' ₫' }));
@@ -953,7 +959,8 @@ img { max-width: 100%; }
         var title = t.note || t.detail || t.cat;
         var subParts = [t.cat]; if (t.detail && t.note) subParts.push(t.detail);
         if (t.p && t.p !== t.date.slice(0, 7)) subParts.push('tính vào T' + (+t.p.slice(5, 7)));
-        if (t.paid) subParts.push('trả trước ' + fdate(t.paid).slice(0, 5));
+        if (t.pend) subParts.push('chưa nhận');
+        else if (t.paid) subParts.push((t.type === 'THU' ? 'nhận thực tế ' : 'trả trước ') + fdate(t.paid).slice(0, 5));
         if (t.date > todayStr()) subParts.push('chưa đến ngày');
         return h('li', null, h('button', { type: 'button', class: 'row' + (ui.editing === t.id ? ' editing' : ''), onclick: function () { startEdit(t.id); } },
           h('span', { class: 'r-main' }, h('span', { class: 'r-title', text: title }), h('span', { class: 'r-sub', text: subParts.join(' · ') })),
@@ -993,7 +1000,8 @@ img { max-width: 100%; }
     var net = inn - out, nb = $('#ctNet');
     nb.textContent = (net < 0 ? '−' : net > 0 ? '+' : '') + fmt(Math.abs(net)) + ' ₫';
     nb.className = net > 0 ? 'thu' : net < 0 ? 'chi' : '';
-    $('#ctNote').textContent = net < 0 ? 'Hụt, chưa đủ bù tiền đi lại' : net > 0 ? 'Dư sau khi bù tiền đi lại' : '';
+    var ckey = ui.y + '-' + pad(ui.m + 1), pc = db.tx.filter(function (t) { return t.pend && t.cat === 'công tác' && ymOf(t) === ckey; }).reduce(function (a, t) { return a + t.amount; }, 0);
+    $('#ctNote').textContent = (net < 0 ? 'Hụt, chưa đủ bù tiền đi lại' : net > 0 ? 'Dư sau khi bù tiền đi lại' : '') + (pc ? (net ? ' · ' : '') + 'công tác chưa nhận ' + fmt(pc) + ' ₫' : '');
   }
 
   /* ---------- render: year ---------- */
@@ -1304,13 +1312,19 @@ img { max-width: 100%; }
       var on = b.dataset.t === ui.formType; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
     });
   }
-  function setPaid(v) {
-    var w = $('#paidWrap'), b = $('#paidToggle'), on = !!v;
+  var PAID_TXT = {
+    CHI: { open: '＋ Đặt trước, đã trả tiền ngày khác', close: '− Bỏ ngày trả tiền riêng', lbl: 'Ngày đã trả tiền', hint: 'Ô "Ngày" phía trên là ngày đi, để khoản này nằm cùng các chi phí khác của chuyến đi.' },
+    THU: { open: '＋ Tiền chưa về tay, hoặc người khác nhận hộ', close: '− Bỏ theo dõi ngày nhận', lbl: 'Ngày thực nhận (để trống nếu chưa nhận)', hint: 'Khoản thu vẫn tính vào sổ theo ô "Ngày" phía trên (ngày bạn được báo có tiền). Ngày này chỉ để theo dõi tiền đã về tay bạn chưa.' }
+  };
+  function setPaid(v, pend) {
+    var w = $('#paidWrap'), b = $('#paidToggle'), on = !!(v || pend), T = PAID_TXT[ui.formType] || PAID_TXT.CHI;
     w.hidden = !on; b.setAttribute('aria-expanded', String(on));
-    b.textContent = on ? '− Bỏ ngày trả tiền riêng' : '＋ Đặt trước, đã trả tiền ngày khác';
-    $('#paid').value = on ? v : '';
+    b.textContent = on ? T.close : T.open;
+    $('#paidLbl').textContent = T.lbl; $('#paidHint').textContent = T.hint; $('#paidToday').hidden = ui.formType !== 'THU';
+    $('#paid').value = on ? (v || '') : '';
   }
-  $('#paidToggle').addEventListener('click', function () { setPaid($('#paidWrap').hidden ? todayStr() : ''); });
+  $('#paidToday').addEventListener('click', function () { $('#paid').value = todayStr(); });
+  $('#paidToggle').addEventListener('click', function () { var open = $('#paidWrap').hidden; setPaid(open ? (ui.formType === 'CHI' ? todayStr() : '') : '', open && ui.formType === 'THU'); });
   function resetForm() {
     setPaid('');
     ui.editing = null; ui.dateTouched = false; $('#pm').value = '0';
@@ -1326,7 +1340,7 @@ img { max-width: 100%; }
   function startEdit(id) {
     var t = db.tx.filter(function (x) { return x.id === id; })[0]; if (!t) return;
     ui.editing = id; ui.formType = t.type; ui.formCat = t.cat; ui.dateTouched = true;
-    amountEl.value = fmt(t.amount); detailEl.value = t.detail; noteEl.value = t.note; dateEl.value = t.date; setPaid(t.paid || '');
+    amountEl.value = fmt(t.amount); detailEl.value = t.detail; noteEl.value = t.note; dateEl.value = t.date; setPaid(t.paid || '', !!t.pend);
     var dl0 = t.p ? ymDiff(t.p, t.date.slice(0, 7)) : 0; $('#pm').value = (dl0 === 1 || dl0 === -1) ? String(dl0) : '0';
     accEl.value = t.acc; buildChips(); buildAccs(); accEl.value = t.acc; updateChrome(); updatePm(); hint('= ' + fmt(t.amount) + ' ₫', 'ok');
     if (ui.view === 'month') renderList();
@@ -1343,7 +1357,7 @@ img { max-width: 100%; }
   function cancelEdit() { var was = ui.editing; resetForm(); closeSheet(); if (was && ui.view === 'month') renderList(); }
 
   $$('#typeToggle button').forEach(function (b) {
-    b.addEventListener('click', function () { ui.formType = b.dataset.t; ui.formCat = ''; buildChips(); updateChrome(); });
+    b.addEventListener('click', function () { ui.formType = b.dataset.t; ui.formCat = ''; setPaid(''); buildChips(); updateChrome(); });
   });
   amountEl.addEventListener('input', function () {
     var raw = amountEl.value.trim();
@@ -1375,11 +1389,12 @@ img { max-width: 100%; }
     var acc = accEl.value || db.prefs.acc;
     var rec = { date: date, type: ui.formType, cat: cat, detail: detailEl.value.trim(), note: noteEl.value.trim(), acc: acc, amount: amount };
     var shift = +$('#pm').value; if (shift) rec.p = shiftYM(date, shift);
-    var pv = $('#paidWrap').hidden ? '' : $('#paid').value; if (pv && pv !== date) rec.paid = pv;
+    var pv = $('#paidWrap').hidden ? '' : $('#paid').value;
+    if (pv && pv !== date) rec.paid = pv; else if (!pv && !$('#paidWrap').hidden && ui.formType === 'THU') rec.pend = true;
     var msg;
     if (ui.editing) {
       var t = db.tx.filter(function (x) { return x.id === ui.editing; })[0];
-      if (t) { Object.assign(t, rec); if (!rec.p) delete t.p; if (!rec.paid) delete t.paid; }
+      if (t) { Object.assign(t, rec); if (!rec.p) delete t.p; if (!rec.paid) delete t.paid; if (!rec.pend) delete t.pend; }
       msg = 'Đã lưu thay đổi.';
     } else {
       db.tx.push(Object.assign({ id: uid(), ts: Date.now() }, rec));
@@ -1533,9 +1548,9 @@ img { max-width: 100%; }
   }
 
   function buildCSV(sc) {
-    var rows = [['Ngày', 'Loại', 'Danh mục', 'Chi tiết', 'Ghi chú', 'Tài khoản', 'Số tiền', 'Tháng tính', 'Ngày trả tiền']];
+    var rows = [['Ngày', 'Loại', 'Danh mục', 'Chi tiết', 'Ghi chú', 'Tài khoản', 'Số tiền', 'Tháng tính', 'Ngày thực tế']];
     sc.list.forEach(function (t) {
-      rows.push([t.date, t.type, t.cat, t.detail, t.note, t.acc, t.amount, t.p && t.p !== t.date.slice(0, 7) ? t.p : '', t.paid || '']);
+      rows.push([t.date, t.type, t.cat, t.detail, t.note, t.acc, t.amount, t.p && t.p !== t.date.slice(0, 7) ? t.p : '', t.pend ? 'chưa nhận' : (t.paid || '')]);
     });
     return '﻿' + toCSV(rows);
   }
@@ -1753,7 +1768,7 @@ img { max-width: 100%; }
     if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
     return rows;
   }
-  var HEAD = { date: ['ngay', 'date'], type: ['loai', 'type'], cat: ['danh muc', 'category', 'nhom'], detail: ['chi tiet', 'detail'], note: ['ghi chu', 'note', 'noi dung'], acc: ['tai khoan', 'account', 'nguon'], amount: ['so tien', 'amount', 'tien'], p: ['thang tinh'], paid: ['ngay tra tien'] };
+  var HEAD = { date: ['ngay', 'date'], type: ['loai', 'type'], cat: ['danh muc', 'category', 'nhom'], detail: ['chi tiet', 'detail'], note: ['ghi chu', 'note', 'noi dung'], acc: ['tai khoan', 'account', 'nguon'], amount: ['so tien', 'amount', 'tien'], p: ['thang tinh'], paid: ['ngay thuc te', 'ngay tra tien'] };
   function importCSV(text) {
     var rows = parseCSV(text).filter(function (r) { return r.some(function (c) { return String(c).trim(); }); });
     if (!rows.length) throw new Error('Tệp trống.');
@@ -1772,6 +1787,7 @@ img { max-width: 100%; }
       var t = { id: uid(), ts: Date.now() + added, date: d, type: type, cat: g('cat') || 'khác', detail: g('detail'), note: g('note'), acc: g('acc') || db.prefs.acc, amount: amount, sample: false };
       if (/^\d{4}-\d{2}$/.test(g('p'))) t.p = g('p');
       if (/^\d{4}-\d{2}-\d{2}$/.test(g('paid')) && g('paid') !== d) t.paid = g('paid');
+      else if (type === 'THU' && norm(g('paid')) === 'chua nhan') t.pend = true;
       if (have[key(t)]) { skipped++; return; }
       have[key(t)] = 1; db.tx.push(t); ensureCat(type, t.cat); ensureAcc(t.acc); added++;
     });
