@@ -848,7 +848,9 @@ img { max-width: 100%; }
     });
     $('#heroCard').hidden = debt;
     $('#bkCard').hidden = debt;
-    $('#monthPart').hidden = v !== 'month';
+    var yl = v === 'year' && !!(ui.cat || ui.acc || ui.q || ui.type !== 'all');
+    $('#monthPart').hidden = !(v === 'month' || yl);
+    $('#monthPart').style.order = v === 'year' ? '2' : '';
     $('#yearPart').hidden = v !== 'year';
     $('#debtPart').hidden = !debt;
     if (v !== 'month') $('#ctCard').hidden = true;
@@ -910,7 +912,10 @@ img { max-width: 100%; }
       var right = budget ? h('span', { text: 'Ngân sách ' + fmt(budget) + ' ₫' }) : h('span', { text: ui.cat === r.c ? 'Đang lọc' : '' });
       return h('li', null, h('button', {
         type: 'button', 'aria-pressed': String(ui.cat === r.c),
-        onclick: function () { ui.cat = ui.cat === r.c ? '' : r.c; if (ui.cat && ui.type === 'THU') ui.type = 'CHI'; render(); }
+        onclick: function () {
+          ui.cat = ui.cat === r.c ? '' : r.c; if (ui.cat && ui.type === 'THU') ui.type = 'CHI'; render();
+          if (ui.cat) setTimeout(function () { var m = $('#monthPart'); if (m && !m.hidden) m.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
+        }
       },
         h('div', { class: 'bk-top' }, h('span', { text: r.c }), h('span', { text: fmt(r.v) + ' ₫' })),
         h('div', { class: 'bk-bar' + (over ? ' over' : '') }, h('i', { style: 'width:' + width + '%' })),
@@ -1241,7 +1246,8 @@ img { max-width: 100%; }
     renderPeriod(); renderBanner();
     if (ui.view === 'debt') { renderDebt(); return; }
     renderHero(); renderCT(); renderBreakdown();
-    if (ui.view === 'month') { renderFilters(); renderList(); } else renderYear();
+    if (ui.view === 'month') { renderFilters(); renderList(); }
+    else { renderYear(); if (ui.cat || ui.acc || ui.q || ui.type !== 'all') { renderFilters(); renderList(); } }
   }
 
   /* ---------- form ---------- */
