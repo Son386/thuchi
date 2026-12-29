@@ -1,6 +1,9 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="vi">
+<head>
 <title>Sổ Thu Chi</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Patrick+Hand&display=swap">
@@ -149,7 +152,7 @@ h2 { margin: 0; font-size: 16px; font-weight: 700; }
 .meter i { display: block; height: 100%; background: var(--chi); border-radius: 99px; transition: width .35s ease; }
 
 /* Add form */
-.add { box-shadow: var(--shadow); position: sticky; top: 16px; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+.add { box-shadow: var(--shadow); position: sticky; top: 16px; max-height: calc(100vh - var(--addTop, 16px) - 16px); max-height: calc(100dvh - var(--addTop, 16px) - 16px); overflow-y: auto; overscroll-behavior: contain; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
 .add.editing { border-color: var(--accent); }
 .form-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .close-sheet { display: none; }
@@ -262,6 +265,12 @@ tfoot td { font-weight: 700; border-top: 2px solid var(--line); }
 .chip.s { padding: 4px 11px; font-size: 13px; max-width: 100%; text-align: left; overflow-wrap: anywhere; }
 .sugg { margin-top: 8px; }
 .sugg:empty { display: none; }
+.linkbtn { background: none; border: 0; padding: 4px 0; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
+.paid-box { display: flex; flex-direction: column; gap: 6px; }
+.paid-box input { width: 100%; box-sizing: border-box; }
+.paid-row { display: flex; gap: 8px; align-items: center; }
+.paid-row input { flex: 1; min-width: 0; }
+.paid-row .chip { flex: none; }
 .date-quick { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; margin-top: -4px; }
 #yearTable th:first-child, #yearTable td:first-child { position: sticky; left: 0; background: var(--card); }
 #yearTable tbody tr.go:hover td:first-child { background: var(--well); }
@@ -293,8 +302,8 @@ details.done > summary { color: var(--ink-2); font-weight: 600; justify-content:
 @media (max-width: 880px) {
   .grid { grid-template-columns: minmax(0, 1fr); }
   .add {
-    position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; top: auto;
-    border-radius: 18px 18px 0 0; max-height: 90vh; max-height: 90dvh; overflow-y: auto;
+    position: fixed; z-index: 30; left: 0; right: 0; bottom: var(--vkb, 0px); top: auto;
+    border-radius: 18px 18px 0 0; max-height: 90vh; max-height: min(90dvh, calc(var(--vvh, 100dvh) - 12px)); overflow-y: auto;
     padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
     padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
     transform: translateY(105%); visibility: hidden; transition: transform .25s ease, visibility 0s .25s;
@@ -320,13 +329,62 @@ details.done > summary { color: var(--ink-2); font-weight: 600; justify-content:
   .r-btns{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
   .hrow.editing{display:block}
   .dsec-h{font-size:18px;margin:10px 2px 0}
+  @media (min-width: 881px) {
+    .add .actions { position: sticky; bottom: 0; z-index: 2; background: var(--card); margin: 4px -18px -18px; padding: 12px 18px 18px; border-top: 1px solid var(--line); }
+  }
+.sv { display: flex; flex-direction: column; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.sv:last-child { border-bottom: 0; }
+.sv-top, .sv-bot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.sv-amt { font-weight: 700; font-variant-numeric: tabular-nums; }
+.sv-meta { color: var(--ink-2); font-size: 13px; display: flex; flex-wrap: wrap; gap: 2px 14px; }
+.sv-badge { border-radius: 99px; padding: 3px 10px; font-size: 12px; font-weight: 600; background: var(--accent-soft); color: var(--accent); }
+.sv-badge.due { background: var(--well); color: var(--thu); }
+#savePart .dAmount { font-weight: 700; font-variant-numeric: tabular-nums; }
+.ver { color: var(--ink-2); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+</style><style>
+html { color-scheme: light; padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); }
+body { margin: 0; font: 14px/1.4 var(--font); background: var(--paper); color: var(--ink); }
+[hidden] { display: none !important; }
+img { max-width: 100%; }
+.gate { position: fixed; inset: 0; z-index: 100; background: var(--paper); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.gate form { width: 100%; max-width: 360px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); padding: 22px; display: flex; flex-direction: column; gap: 12px; }
+.gate h1 { margin: 0; font-size: 26px; }
+.gate p { margin: 0; color: var(--ink-2); }
+.gate input[type=email], .gate input[type=password] { width: 100%; box-sizing: border-box; border: 1px solid var(--line); background: var(--well); color: var(--ink); border-radius: 10px; padding: 11px 12px; font: inherit; }
+.gate input:focus { border-color: var(--accent); outline: 2px solid var(--accent-soft); }
+.gate .msg { min-height: 18px; color: var(--chi); font-size: 13px; }
+.gate .skip { background: none; border: 0; color: var(--ink-2); text-decoration: underline; cursor: pointer; font: inherit; padding: 4px; }
+.foot-out { text-align: center; padding: 8px 16px 24px; }
+.foot-out button { background: none; border: 0; color: var(--ink-2); text-decoration: underline; cursor: pointer; font: inherit; }
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#4B40D4">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Thu Chi">
+</head>
+<body>
+<div id="loginGate" class="gate" hidden>
+  <form id="loginForm" autocomplete="on" novalidate>
+    <h1>Sổ thu chi</h1>
+    <p class="ver" data-ver></p>
+    <p>Đăng nhập để xem và ghi sổ của bạn trên mọi thiết bị.</p>
+    <div><label for="loginEmail">Email</label><input id="loginEmail" type="email" autocomplete="username" inputmode="email"></div>
+    <div><label for="loginPass">Mật khẩu</label><input id="loginPass" type="password" autocomplete="current-password"></div>
+    <div class="msg" id="loginMsg" aria-live="polite"></div>
+    <button id="loginBtn" type="submit" class="btn primary">Đăng nhập</button>
+    <button id="loginSkip" type="button" class="skip">Dùng tạm không đăng nhập (chỉ lưu trên máy này)</button>
+  </form>
+</div>
+
 
 <div class="wrap">
   <header class="top">
     <div>
       <h1>Sổ thu chi</h1>
-      <p>Ghi nhanh, xem rõ. Dữ liệu của riêng bạn.</p>
+      <p>Ghi nhanh, xem rõ. Dữ liệu của riêng bạn. <span class="ver" data-ver>Phiên bản</span></p>
     </div>
     <div class="top-actions">
       <span id="syncPill" class="pill wait" role="status">Đang kết nối…</span>
@@ -344,6 +402,7 @@ details.done > summary { color: var(--ink-2); font-weight: 600; justify-content:
       <button type="button" data-view="month" class="on" aria-pressed="true">Tháng</button>
       <button type="button" data-view="year" aria-pressed="false">Năm</button>
       <button type="button" data-view="debt" aria-pressed="false">Nợ</button>
+      <button type="button" data-view="save" aria-pressed="false">Tiết kiệm</button>
     </div>
     <div class="stepper" id="stepper">
       <button type="button" id="prev" aria-label="Kỳ trước"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
@@ -401,6 +460,15 @@ details.done > summary { color: var(--ink-2); font-weight: 600; justify-content:
             <button type="button" class="chip s" data-d="0">Hôm nay</button>
             <button type="button" class="chip s" data-d="1">Hôm qua</button>
             <button type="button" class="chip s" data-d="2">Hôm kia</button>
+            <button type="button" class="chip s" data-d="-1">Ngày mai</button>
+          </div>
+          <div class="paid-box">
+            <button type="button" id="paidToggle" class="linkbtn" aria-expanded="false">＋ Đặt trước, đã trả tiền ngày khác</button>
+            <div id="paidWrap" hidden>
+              <label for="paid" id="paidLbl">Ngày đã trả tiền</label>
+              <div class="paid-row"><input id="paid" type="date"><button type="button" id="paidToday" class="chip s" hidden>Nhận hôm nay</button></div>
+              <p class="hint" id="paidHint"></p>
+            </div>
           </div>
           <div>
             <label for="pm">Tính vào tháng</label>
@@ -493,6 +561,7 @@ details.done > summary { color: var(--ink-2); font-weight: 600; justify-content:
       </section>
 
       <div id="debtPart" class="stack" hidden></div>
+      <div id="savePart" class="stack" hidden></div>
     </section>
   </main>
 </div>
@@ -512,6 +581,44 @@ details.done > summary { color: var(--ink-2); font-weight: 600; justify-content:
 </div>
 <input type="file" id="fileIn" class="file-in" accept=".csv,.json,.txt,text/csv,application/json,text/plain">
 
+<p class="foot-out"><span class="ver" data-ver style="display:block;margin-bottom:6px"></span><span id="syncDiag" style="display:block;margin-bottom:6px;color:var(--ink-2);font-size:12.5px"></span><button id="logoutBtn" type="button">Đăng xuất khỏi thiết bị này</button></p>
+<script>
+/* Máy tính: tấm nhập liệu bên trái luôn vừa phần màn hình còn lại bên dưới tiêu đề, nên nút Thêm luôn thấy được. */
+(function () {
+  var g = document.getElementById('mainGrid'), r = document.documentElement;
+  if (!g) return;
+  function top() { r.style.setProperty('--addTop', Math.max(16, Math.round(g.getBoundingClientRect().top)) + 'px'); }
+  window.addEventListener('scroll', top, { passive: true }); window.addEventListener('resize', top);
+  window.addEventListener('load', top); top(); setTimeout(top, 400);
+})();
+/* Điện thoại: khi bàn phím hiện, tấm nhập liệu co lại vừa phần màn hình còn thấy và ô đang gõ luôn nằm trong tầm nhìn. */
+(function () {
+  var vv = window.visualViewport, r = document.documentElement;
+  if (!vv) return;
+  function upd() {
+    r.style.setProperty('--vvh', Math.round(vv.height) + 'px');
+    r.style.setProperty('--vkb', Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) + 'px');
+  }
+  vv.addEventListener('resize', upd); vv.addEventListener('scroll', upd); upd();
+  document.addEventListener('focusin', function (e) {
+    var p = document.getElementById('addPanel');
+    if (p && p.contains(e.target) && window.matchMedia('(max-width: 880px)').matches) {
+      setTimeout(function () { try { e.target.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (x) {} }, 320);
+    }
+  });
+})();
+</script>
+<script>
+/* Số phiên bản: tăng mỗi khi có thay đổi để dễ biết đang chạy bản nào. */
+window.APP_VERSION = '1.7';
+window.APP_DATE = '29/12/2026';
+(function () {
+  var t = 'v' + window.APP_VERSION + ' · ' + window.APP_DATE;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-ver]'), function (e) { e.textContent = t; });
+})();
+</script>
+<script src="config.js"></script>
+<script src="sync-supabase.js"></script>
 <script>
 (function () {
   'use strict';
@@ -610,7 +717,7 @@ details.done > summary { color: var(--ink-2); font-weight: 600; justify-content:
   var DEF_ACCS = ['ATM', 'CASH'];
   function fresh() {
     return {
-      v: 2, tx: [], debts: [],
+      v: 2, tx: [], debts: [], savings: [],
       cats: { CHI: DEF_CATS.CHI.slice(), THU: DEF_CATS.THU.slice() },
       accs: DEF_ACCS.slice(), budgets: {},
       prefs: { acc: 'ATM', cat: {}, debtDir: 'lend', notice: '', patches: [] }
@@ -629,6 +736,8 @@ details.done > summary { color: var(--ink-2); font-weight: 600; justify-content:
       amount: amount, ts: +t.ts || Date.now()
     };
     if (/^\d{4}-\d{2}$/.test(t.p || '')) out.p = t.p;
+    if (ISO.test(t.paid || '') && t.paid !== date) out.paid = t.paid;
+    if (t.pend === true && out.type === 'THU' && !out.paid) out.pend = true;
     return out;
   }
   function cleanDebt(d) {
@@ -643,12 +752,13 @@ details.done > summary { color: var(--ink-2); font-weight: 600; justify-content:
     var f = fresh();
     var list = function (a, def) { return Array.isArray(a) && a.length ? a.map(String) : def; };
     var out = {
-      v: 2, tx: [], debts: [],
+      v: 2, tx: [], debts: [], savings: [],
       cats: { CHI: list(d.cats && d.cats.CHI, f.cats.CHI), THU: list(d.cats && d.cats.THU, f.cats.THU) },
       accs: list(d.accs, f.accs), budgets: {}, prefs: f.prefs
     };
     (d.tx || []).forEach(function (t) { var c = cleanTx(t, 'ATM'); if (c) out.tx.push(c); });
     (d.debts || []).forEach(function (x) { var c = cleanDebt(x); if (c) out.debts.push(c); });
+    (d.savings || []).forEach(function (x) { var c = cleanSaving(x); if (c) out.savings.push(c); });
     Object.keys(d.budgets || {}).forEach(function (k) { if (+d.budgets[k] > 0) out.budgets[k] = Math.round(+d.budgets[k]); });
     if (d.prefs && typeof d.prefs === 'object') {
       if (typeof d.prefs.acc === 'string') out.prefs.acc = d.prefs.acc;
@@ -707,6 +817,7 @@ details.done > summary { color: var(--ink-2); font-weight: 600; justify-content:
     }
   }
   function seedFromFile() {
+    return Promise.resolve();  // bản độc lập: không nạp dữ liệu mẫu, dữ liệu chỉ đến từ tài khoản của bạn
     if (!window.fetch) return Promise.resolve();
     return fetch('data.json').then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(function (d) {
       var s = normalize(d);
@@ -749,7 +860,7 @@ details.done > summary { color: var(--ink-2); font-weight: 600; justify-content:
 
   /* ---------- render: period + hero ---------- */
   function renderPeriod() {
-    var now = new Date(), v = ui.view, debt = v === 'debt';
+    var now = new Date(), v = ui.view, debt = v === 'debt' || v === 'save';
     $('#periodLabel').textContent = v === 'month' ? 'Tháng ' + (ui.m + 1) + '/' + ui.y : 'Năm ' + ui.y;
     $('#btnNow').textContent = v === 'month' ? 'Tháng này' : 'Năm nay';
     $('#btnNow').hidden = debt || (v === 'month' ? (ui.y === now.getFullYear() && ui.m === now.getMonth()) : ui.y === now.getFullYear());
@@ -759,9 +870,12 @@ details.done > summary { color: var(--ink-2); font-weight: 600; justify-content:
     });
     $('#heroCard').hidden = debt;
     $('#bkCard').hidden = debt;
-    $('#monthPart').hidden = v !== 'month';
+    var yl = v === 'year' && !!(ui.cat || ui.acc || ui.q || ui.type !== 'all');
+    $('#monthPart').hidden = !(v === 'month' || yl);
+    $('#monthPart').style.order = v === 'year' ? '2' : '';
     $('#yearPart').hidden = v !== 'year';
-    $('#debtPart').hidden = !debt;
+    $('#debtPart').hidden = v !== 'debt';
+    $('#savePart').hidden = v !== 'save';
     if (v !== 'month') $('#ctCard').hidden = true;
     $('#mainGrid').classList.toggle('debt', debt);
     $('#fab').hidden = debt || addPanel.classList.contains('open');
@@ -777,6 +891,8 @@ details.done > summary { color: var(--ink-2); font-weight: 600; justify-content:
     if (!list.length) note = ui.view === 'month' ? 'Chưa có giao dịch nào trong tháng này.' : 'Chưa có giao dịch nào trong năm này.';
     else if (s.thu > 0) note = s.chi > s.thu ? 'Chi vượt thu ' + fmt(s.chi - s.thu) + ' ₫.' : 'Đã chi ' + Math.round(s.chi / s.thu * 100) + '% số thu.';
     else note = 'Chưa ghi khoản thu nào.';
+    var pn = list.filter(function (t) { return t.pend; }), ps = pn.reduce(function (a, t) { return a + t.amount; }, 0);
+    if (pn.length) note += ' Chưa về tay: ' + fmt(ps) + ' ₫ (' + pn.length + ' khoản).';
     $('#heroNote').textContent = note;
     $('#sumThu').replaceChildren(fmt(s.thu), h('small', { text: ' ₫' }));
     $('#sumChi').replaceChildren(fmt(s.chi), h('small', { text: ' ₫' }));
@@ -819,7 +935,10 @@ details.done > summary { color: var(--ink-2); font-weight: 600; justify-content:
       var right = budget ? h('span', { text: 'Ngân sách ' + fmt(budget) + ' ₫' }) : h('span', { text: ui.cat === r.c ? 'Đang lọc' : '' });
       return h('li', null, h('button', {
         type: 'button', 'aria-pressed': String(ui.cat === r.c),
-        onclick: function () { ui.cat = ui.cat === r.c ? '' : r.c; if (ui.cat && ui.type === 'THU') ui.type = 'CHI'; render(); }
+        onclick: function () {
+          ui.cat = ui.cat === r.c ? '' : r.c; if (ui.cat && ui.type === 'THU') ui.type = 'CHI'; render();
+          if (ui.cat) setTimeout(function () { var m = $('#monthPart'); if (m && !m.hidden) m.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
+        }
       },
         h('div', { class: 'bk-top' }, h('span', { text: r.c }), h('span', { text: fmt(r.v) + ' ₫' })),
         h('div', { class: 'bk-bar' + (over ? ' over' : '') }, h('i', { style: 'width:' + width + '%' })),
@@ -868,6 +987,9 @@ details.done > summary { color: var(--ink-2); font-weight: 600; justify-content:
         var title = t.note || t.detail || t.cat;
         var subParts = [t.cat]; if (t.detail && t.note) subParts.push(t.detail);
         if (t.p && t.p !== t.date.slice(0, 7)) subParts.push('tính vào T' + (+t.p.slice(5, 7)));
+        if (t.pend) subParts.push('chưa nhận');
+        else if (t.paid) subParts.push((t.type === 'THU' ? 'nhận thực tế ' : 'trả trước ') + fdate(t.paid).slice(0, 5));
+        if (t.date > todayStr()) subParts.push('chưa đến ngày');
         return h('li', null, h('button', { type: 'button', class: 'row' + (ui.editing === t.id ? ' editing' : ''), onclick: function () { startEdit(t.id); } },
           h('span', { class: 'r-main' }, h('span', { class: 'r-title', text: title }), h('span', { class: 'r-sub', text: subParts.join(' · ') })),
           h('span', { class: 'r-side' },
@@ -906,7 +1028,8 @@ details.done > summary { color: var(--ink-2); font-weight: 600; justify-content:
     var net = inn - out, nb = $('#ctNet');
     nb.textContent = (net < 0 ? '−' : net > 0 ? '+' : '') + fmt(Math.abs(net)) + ' ₫';
     nb.className = net > 0 ? 'thu' : net < 0 ? 'chi' : '';
-    $('#ctNote').textContent = net < 0 ? 'Hụt, chưa đủ bù tiền đi lại' : net > 0 ? 'Dư sau khi bù tiền đi lại' : '';
+    var ckey = ui.y + '-' + pad(ui.m + 1), pc = db.tx.filter(function (t) { return t.pend && t.cat === 'công tác' && ymOf(t) === ckey; }).reduce(function (a, t) { return a + t.amount; }, 0);
+    $('#ctNote').textContent = (net < 0 ? 'Hụt, chưa đủ bù tiền đi lại' : net > 0 ? 'Dư sau khi bù tiền đi lại' : '') + (pc ? (net ? ' · ' : '') + 'công tác chưa nhận ' + fmt(pc) + ' ₫' : '');
   }
 
   /* ---------- render: year ---------- */
@@ -1072,7 +1195,7 @@ details.done > summary { color: var(--ink-2); font-weight: 600; justify-content:
     e.note = h('p', { class: 'hero-note' });
     e.kv = h('button', { type: 'button', class: 'k-vay on', 'aria-pressed': 'true', text: T.vay });
     e.kt = h('button', { type: 'button', class: 'k-tra', 'aria-pressed': 'false', text: T.tra });
-    e.who = h('input', { id: 'dWho' + sfx, type: 'text', list: 'dWhoList' + sfx, placeholder: 'vd: a.Trường', maxlength: '60' });
+    e.who = h('input', { id: 'dWho' + sfx, type: 'text', list: 'dWhoList' + sfx, placeholder: 'vd: anh Nam', maxlength: '60' });
     e.dl = h('datalist', { id: 'dWhoList' + sfx });
     e.amt = h('input', { id: 'dAmount' + sfx, class: 'dAmount', type: 'text', inputmode: 'decimal', placeholder: '2tr, 500k' });
     e.date = h('input', { id: 'dDate' + sfx, type: 'date' }); e.date.value = todayStr();
@@ -1145,8 +1268,162 @@ details.done > summary { color: var(--ink-2); font-weight: 600; justify-content:
   function render() {
     renderPeriod(); renderBanner();
     if (ui.view === 'debt') { renderDebt(); return; }
+    if (ui.view === 'save') { renderSave(); return; }
     renderHero(); renderCT(); renderBreakdown();
-    if (ui.view === 'month') { renderFilters(); renderList(); } else renderYear();
+    if (ui.view === 'month') { renderFilters(); renderList(); }
+    else { renderYear(); if (ui.cat || ui.acc || ui.q || ui.type !== 'all') { renderFilters(); renderList(); } }
+  }
+
+  /* ---------- tiết kiệm (sổ gửi có kỳ hạn) ---------- */
+  var TERMS = [3, 6, 9, 12, 13, 18, 24];
+  function cleanSaving(x) {
+    if (!x || typeof x !== 'object') return null;
+    var a = Math.round(+x.amount), r = +x.rate, t = Math.round(+x.term);
+    if (!(a > 0) || !(r >= 0) || !(t > 0) || t > 120 || !ISO.test(x.start || '')) return null;
+    var o = { id: String(x.id || uid()), bank: String(x.bank || '').slice(0, 40), amount: a, rate: Math.round(r * 1000) / 1000, term: t, start: x.start, note: String(x.note || '').slice(0, 120) };
+    if (x.closed === true) { o.closed = true; if (ISO.test(x.closedDate || '')) o.closedDate = x.closedDate; if (+x.actual >= 0) o.actual = Math.round(+x.actual); }
+    return o;
+  }
+  function addMonths(ds, n) {
+    var p = ds.split('-'), y = +p[0], m = +p[1] - 1 + n, d = +p[2];
+    y += Math.floor(m / 12); m = ((m % 12) + 12) % 12;
+    return y + '-' + pad(m + 1) + '-' + pad(Math.min(d, new Date(y, m + 1, 0).getDate()));
+  }
+  function daysBetween(a, b) { var x = a.split('-'), y = b.split('-'); return Math.round((new Date(+y[0], +y[1] - 1, +y[2]) - new Date(+x[0], +x[1] - 1, +x[2])) / 864e5); }
+  function svMat(s) { return addMonths(s.start, s.term); }
+  function svInt(s) { return Math.round(s.amount * s.rate / 100 * s.term / 12); }
+  function parseRate(v) { var n = parseFloat(String(v).replace(',', '.').replace('%', '')); return isFinite(n) && n >= 0 && n <= 100 ? n : null; }
+  function termLabel(t) { return t % 12 === 0 ? (t / 12) + ' năm' : t + ' tháng'; }
+
+  var svui = { editing: null, settling: null, built: false }, sv = {};
+  function svField(label, input, id) { input.id = id; return h('div', null, h('label', { for: id, text: label }), input); }
+  function buildSave() {
+    var e = sv;
+    e.total = h('div', { class: 'balance' }); e.note = h('p', { class: 'hero-note' });
+    e.sInt = h('b', { class: 'thu' }); e.sOut = h('b'); e.sGot = h('b');
+    e.bank = h('input', { type: 'text', list: 'svBanks', maxlength: '40', placeholder: 'vd: Vietcombank' }); e.bankList = h('datalist', { id: 'svBanks' });
+    e.amt = h('input', { type: 'text', inputmode: 'decimal', placeholder: '50tr, 20000000', class: 'dAmount' });
+    e.rate = h('input', { type: 'text', inputmode: 'decimal', placeholder: 'vd: 5.2' });
+    e.term = h('input', { type: 'number', min: '1', max: '120', step: '1', inputmode: 'numeric', placeholder: 'tháng' });
+    e.start = h('input', { type: 'date' }); e.start.value = todayStr();
+    e.nt = h('input', { type: 'text', maxlength: '120', placeholder: 'vd: lương tháng 12' });
+    e.hint = h('p', { class: 'hint', 'aria-live': 'polite' });
+    e.chips = h('div', { class: 'date-quick' }, TERMS.map(function (t) {
+      return h('button', { type: 'button', class: 'chip s', onclick: function () { e.term.value = t; upd(); } }, termLabel(t));
+    }));
+    function upd() {
+      var a = parseAmount(e.amt.value), r = parseRate(e.rate.value), t = Math.round(+e.term.value);
+      if (!e.amt.value && !e.rate.value && !e.term.value) { e.hint.className = 'hint'; e.hint.textContent = ''; return; }
+      if (a && r !== null && t > 0 && e.start.value) {
+        var s = { amount: a, rate: r, term: t, start: e.start.value };
+        e.hint.className = 'hint ok'; e.hint.textContent = 'Đến hạn ' + fdate(svMat(s)) + ' · lãi dự kiến ' + fmt(svInt(s)) + ' ₫ · nhận về ' + fmt(a + svInt(s)) + ' ₫';
+      } else { e.hint.className = 'hint'; e.hint.textContent = 'Nhập số tiền, lãi suất và kỳ hạn để xem lãi dự kiến.'; }
+    }
+    [e.amt, e.rate, e.term, e.start].forEach(function (i) { i.addEventListener('input', upd); });
+    var form = h('form', { class: 'dform', autocomplete: 'off', novalidate: true },
+      h('div', { class: 'two2' }, svField('Ngân hàng / tên sổ', e.bank, 'svBank'), svField('Số tiền gửi (VND)', e.amt, 'svAmt')),
+      h('div', { class: 'two2' }, svField('Lãi suất (%/năm)', e.rate, 'svRate'), svField('Kỳ hạn (tháng)', e.term, 'svTerm')),
+      e.chips,
+      h('div', { class: 'two2' }, svField('Ngày gửi', e.start, 'svStart'), svField('Ghi chú', e.nt, 'svNote')),
+      e.hint, e.bankList,
+      h('button', { type: 'submit', class: 'btn primary', text: 'Thêm sổ tiết kiệm' }));
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var a = parseAmount(e.amt.value), r = parseRate(e.rate.value), t = Math.round(+e.term.value);
+      if (!a) { e.hint.className = 'hint err'; e.hint.textContent = 'Nhập số tiền gửi, ví dụ 50tr.'; e.amt.focus(); return; }
+      if (r === null) { e.hint.className = 'hint err'; e.hint.textContent = 'Nhập lãi suất, ví dụ 5.2.'; e.rate.focus(); return; }
+      if (!(t > 0)) { e.hint.className = 'hint err'; e.hint.textContent = 'Nhập kỳ hạn (số tháng) hoặc bấm một mục phía trên.'; e.term.focus(); return; }
+      var s = cleanSaving({ id: uid(), bank: e.bank.value.trim(), amount: a, rate: r, term: t, start: e.start.value || todayStr(), note: e.nt.value.trim() });
+      db.savings.push(s); save(); render();
+      e.amt.value = ''; e.nt.value = ''; e.hint.className = 'hint'; e.hint.textContent = '';
+      toast('Đã thêm sổ ' + fmt(a) + ' ₫, lãi dự kiến ' + fmt(svInt(s)) + ' ₫');
+    });
+    e.listOpen = h('div'); e.listDone = h('div');
+    e.count = h('span', { class: 'muted', style: 'font-size:13px' });
+    var root = $('#savePart');
+    root.replaceChildren(
+      h('section', { class: 'card hero', 'aria-label': 'Tổng tiền tiết kiệm' },
+        h('div', null, h('div', { class: 'eyebrow', text: 'Đang gửi tiết kiệm' }), e.total, e.note),
+        h('div', { class: 'stats' },
+          h('div', { class: 'stat' }, h('span', { class: 'eyebrow', text: 'Lãi dự kiến' }), e.sInt),
+          h('div', { class: 'stat' }, h('span', { class: 'eyebrow', text: 'Nhận về khi đến hạn' }), e.sOut),
+          h('div', { class: 'stat' }, h('span', { class: 'eyebrow', text: 'Lãi đã nhận' }), e.sGot))),
+      h('section', { class: 'card', 'aria-label': 'Thêm sổ tiết kiệm' }, h('div', { class: 'sec-head' }, h('h2', { text: 'Thêm sổ tiết kiệm' })), form),
+      h('section', { class: 'card', 'aria-label': 'Các sổ tiết kiệm' }, h('div', { class: 'sec-head' }, h('h2', { text: 'Các sổ đang gửi' }), e.count), e.listOpen, e.listDone));
+    svui.built = true;
+  }
+  function svEditEl(s) {
+    var bank = h('input', { type: 'text', maxlength: '40', 'aria-label': 'Ngân hàng' }), amt = h('input', { type: 'text', inputmode: 'decimal', 'aria-label': 'Số tiền gửi' }),
+      rate = h('input', { type: 'text', inputmode: 'decimal', 'aria-label': 'Lãi suất' }), term = h('input', { type: 'number', min: '1', max: '120', 'aria-label': 'Kỳ hạn (tháng)' }),
+      start = h('input', { type: 'date', 'aria-label': 'Ngày gửi' }), note = h('input', { type: 'text', maxlength: '120', 'aria-label': 'Ghi chú' }), msg = h('span', { class: 'hint' });
+    bank.value = s.bank; amt.value = String(s.amount); rate.value = String(s.rate); term.value = String(s.term); start.value = s.start; note.value = s.note || '';
+    var ok = h('button', { type: 'button', class: 'btn primary sm', onclick: function () {
+      var a = parseAmount(amt.value), r = parseRate(rate.value), t = Math.round(+term.value);
+      if (!a || r === null || !(t > 0)) { msg.textContent = 'Kiểm tra số tiền, lãi suất, kỳ hạn.'; return; }
+      var i = db.savings.findIndex(function (x) { return x.id === s.id; });
+      if (i >= 0) db.savings[i] = cleanSaving(Object.assign({}, s, { bank: bank.value.trim(), amount: a, rate: r, term: t, start: start.value || s.start, note: note.value.trim() }));
+      svui.editing = null; save(); render(); toast('Đã sửa sổ tiết kiệm');
+    } }, 'Lưu');
+    var no = h('button', { type: 'button', class: 'btn ghost sm', onclick: function () { svui.editing = null; renderSave(); } }, 'Huỷ');
+    return h('div', { class: 'sv' }, h('div', { class: 'dedit' }, bank, amt, rate, term, start, note, h('div', { class: 'r-btns' }, ok, no, msg)));
+  }
+  function svSettleEl(s) {
+    var matured = daysBetween(todayStr(), svMat(s)) <= 0;
+    var intr = h('input', { type: 'text', inputmode: 'decimal', 'aria-label': 'Lãi thực nhận' }), dt = h('input', { type: 'date', 'aria-label': 'Ngày tất toán' }), msg = h('span', { class: 'hint' });
+    intr.value = String(matured ? svInt(s) : 0); dt.value = todayStr();
+    var ok = h('button', { type: 'button', class: 'btn primary sm', onclick: function () {
+      var v = intr.value.trim() === '0' ? 0 : parseAmount(intr.value);
+      if (v === null || v === undefined || (v === 0 && intr.value.trim() !== '0')) { msg.textContent = 'Nhập số lãi thực nhận (0 nếu không có).'; return; }
+      var i = db.savings.findIndex(function (x) { return x.id === s.id; });
+      if (i >= 0) db.savings[i] = Object.assign({}, s, { closed: true, closedDate: dt.value || todayStr(), actual: v });
+      svui.settling = null; save(); render(); toast('Đã tất toán, lãi ' + fmt(v) + ' ₫');
+    } }, 'Xác nhận tất toán');
+    var no = h('button', { type: 'button', class: 'btn ghost sm', onclick: function () { svui.settling = null; renderSave(); } }, 'Huỷ');
+    return h('div', { class: 'sv' },
+      h('div', { class: 'r-title', text: (s.bank || 'Sổ tiết kiệm') + ' · ' + fmt(s.amount) + ' ₫' }),
+      h('p', { class: 'hint', text: matured ? 'Đã đến hạn. Lãi dự kiến ' + fmt(svInt(s)) + ' ₫, sửa nếu ngân hàng trả khác.' : 'Chưa đến hạn. Rút trước hạn thường chỉ được lãi không kỳ hạn, nhập số lãi bạn thực nhận.' }),
+      h('div', { class: 'dedit' }, h('div', null, h('label', { text: 'Lãi thực nhận (₫)' }), intr), h('div', null, h('label', { text: 'Ngày tất toán' }), dt), h('div', { class: 'r-btns' }, ok, no, msg)));
+  }
+  function svItemEl(s) {
+    if (svui.editing === s.id) return svEditEl(s);
+    if (svui.settling === s.id) return svSettleEl(s);
+    var mat = svMat(s), left = daysBetween(todayStr(), mat), intr = svInt(s), closed = !!s.closed;
+    var badge = closed ? h('span', { class: 'sv-badge', text: 'Đã tất toán ' + (s.closedDate ? fdate(s.closedDate) : '') })
+      : left <= 0 ? h('span', { class: 'sv-badge due', text: left === 0 ? 'Đến hạn hôm nay' : 'Đã đến hạn' })
+      : h('span', { class: 'sv-badge', text: 'Còn ' + left + ' ngày' });
+    var btns = closed ? [] : [
+      h('button', { type: 'button', class: 'btn ghost sm', onclick: function () { svui.settling = s.id; renderSave(); } }, 'Tất toán'),
+      h('button', { type: 'button', class: 'btn ghost sm', onclick: function () { svui.editing = s.id; renderSave(); } }, 'Sửa')];
+    btns.push(arm(h('button', { type: 'button', class: 'btn danger sm' }, 'Xoá'), 'Chắc chắn?', function () {
+      db.savings = db.savings.filter(function (x) { return x.id !== s.id; }); save(); render();
+      toast('Đã xoá sổ tiết kiệm', { label: 'Hoàn tác', fn: function () { db.savings.push(s); save(); render(); } });
+    }));
+    return h('div', { class: 'sv' },
+      h('div', { class: 'sv-top' }, h('span', { class: 'r-main' }, h('span', { class: 'r-title', text: s.bank || 'Sổ tiết kiệm' }), h('span', { class: 'r-sub', text: s.note || '' })), h('span', { class: 'sv-amt', text: fmt(s.amount) + ' ₫' })),
+      h('div', { class: 'sv-meta' },
+        h('span', { text: s.rate + '%/năm · ' + termLabel(s.term) }),
+        h('span', { text: 'Gửi ' + fdate(s.start) }),
+        h('span', { text: 'Đến hạn ' + fdate(mat) }),
+        closed ? h('span', { text: 'Lãi nhận ' + fmt(s.actual || 0) + ' ₫' }) : h('span', { text: 'Lãi dự kiến ' + fmt(intr) + ' ₫' })),
+      h('div', { class: 'sv-bot' }, badge, h('span', { class: 'r-btns' }, btns)));
+  }
+  function renderSave() {
+    if (!svui.built) buildSave();
+    var e = sv, open = db.savings.filter(function (s) { return !s.closed; }).sort(function (a, b) { return svMat(a).localeCompare(svMat(b)); });
+    var done = db.savings.filter(function (s) { return s.closed; }).sort(function (a, b) { return (b.closedDate || '').localeCompare(a.closedDate || ''); });
+    var tot = open.reduce(function (a, s) { return a + s.amount; }, 0), exp = open.reduce(function (a, s) { return a + svInt(s); }, 0);
+    var got = done.reduce(function (a, s) { return a + (s.actual || 0); }, 0);
+    e.total.replaceChildren(fmt(tot), h('small', { text: ' ₫' }));
+    var nx = open[0];
+    e.note.textContent = open.length ? open.length + ' sổ đang gửi. Sắp đến hạn: ' + fdate(svMat(nx)) + (daysBetween(todayStr(), svMat(nx)) > 0 ? ' (còn ' + daysBetween(todayStr(), svMat(nx)) + ' ngày).' : ' (đã đến hạn).') : 'Chưa có sổ tiết kiệm nào. Điền form bên dưới để thêm sổ đầu tiên.';
+    e.sInt.replaceChildren(fmt(exp), h('small', { text: ' ₫' })); e.sOut.replaceChildren(fmt(tot + exp), h('small', { text: ' ₫' })); e.sGot.replaceChildren(fmt(got), h('small', { text: ' ₫' }));
+    e.count.textContent = open.length ? open.length + ' sổ' : '';
+    var banks = {}; db.savings.forEach(function (s) { if (s.bank) banks[s.bank] = 1; });
+    e.bankList.replaceChildren.apply(e.bankList, Object.keys(banks).map(function (b) { return h('option', { value: b }); }));
+    e.listOpen.replaceChildren.apply(e.listOpen, open.length ? open.map(svItemEl) : [h('p', { class: 'empty', text: 'Chưa có sổ nào đang gửi.' })]);
+    var dn = h('details', { class: 'done' }, h('summary', { text: 'Đã tất toán (' + done.length + ')' }), done.map(svItemEl));
+    dn.open = !!svui.openDone; dn.addEventListener('toggle', function () { svui.openDone = dn.open; });
+    e.listDone.replaceChildren(done.length ? dn : document.createTextNode(''));
   }
 
   /* ---------- form ---------- */
@@ -1217,7 +1494,21 @@ details.done > summary { color: var(--ink-2); font-weight: 600; justify-content:
       var on = b.dataset.t === ui.formType; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
     });
   }
+  var PAID_TXT = {
+    CHI: { open: '＋ Đặt trước, đã trả tiền ngày khác', close: '− Bỏ ngày trả tiền riêng', lbl: 'Ngày đã trả tiền', hint: 'Ô "Ngày" phía trên là ngày đi, để khoản này nằm cùng các chi phí khác của chuyến đi.' },
+    THU: { open: '＋ Tiền chưa về tay, hoặc người khác nhận hộ', close: '− Bỏ theo dõi ngày nhận', lbl: 'Ngày thực nhận (để trống nếu chưa nhận)', hint: 'Khoản thu vẫn tính vào sổ theo ô "Ngày" phía trên (ngày bạn được báo có tiền). Ngày này chỉ để theo dõi tiền đã về tay bạn chưa.' }
+  };
+  function setPaid(v, pend) {
+    var w = $('#paidWrap'), b = $('#paidToggle'), on = !!(v || pend), T = PAID_TXT[ui.formType] || PAID_TXT.CHI;
+    w.hidden = !on; b.setAttribute('aria-expanded', String(on));
+    b.textContent = on ? T.close : T.open;
+    $('#paidLbl').textContent = T.lbl; $('#paidHint').textContent = T.hint; $('#paidToday').hidden = ui.formType !== 'THU';
+    $('#paid').value = on ? (v || '') : '';
+  }
+  $('#paidToday').addEventListener('click', function () { $('#paid').value = todayStr(); });
+  $('#paidToggle').addEventListener('click', function () { var open = $('#paidWrap').hidden; setPaid(open ? (ui.formType === 'CHI' ? todayStr() : '') : '', open && ui.formType === 'THU'); });
   function resetForm() {
+    setPaid('');
     ui.editing = null; ui.dateTouched = false; $('#pm').value = '0';
     amountEl.value = ''; detailEl.value = ''; noteEl.value = ''; dateEl.value = todayStr();
     hint(HINT0); buildChips(); buildAccs(); updateChrome(); updatePm();
@@ -1231,7 +1522,7 @@ details.done > summary { color: var(--ink-2); font-weight: 600; justify-content:
   function startEdit(id) {
     var t = db.tx.filter(function (x) { return x.id === id; })[0]; if (!t) return;
     ui.editing = id; ui.formType = t.type; ui.formCat = t.cat; ui.dateTouched = true;
-    amountEl.value = fmt(t.amount); detailEl.value = t.detail; noteEl.value = t.note; dateEl.value = t.date;
+    amountEl.value = fmt(t.amount); detailEl.value = t.detail; noteEl.value = t.note; dateEl.value = t.date; setPaid(t.paid || '', !!t.pend);
     var dl0 = t.p ? ymDiff(t.p, t.date.slice(0, 7)) : 0; $('#pm').value = (dl0 === 1 || dl0 === -1) ? String(dl0) : '0';
     accEl.value = t.acc; buildChips(); buildAccs(); accEl.value = t.acc; updateChrome(); updatePm(); hint('= ' + fmt(t.amount) + ' ₫', 'ok');
     if (ui.view === 'month') renderList();
@@ -1248,7 +1539,7 @@ details.done > summary { color: var(--ink-2); font-weight: 600; justify-content:
   function cancelEdit() { var was = ui.editing; resetForm(); closeSheet(); if (was && ui.view === 'month') renderList(); }
 
   $$('#typeToggle button').forEach(function (b) {
-    b.addEventListener('click', function () { ui.formType = b.dataset.t; ui.formCat = ''; buildChips(); updateChrome(); });
+    b.addEventListener('click', function () { ui.formType = b.dataset.t; ui.formCat = ''; setPaid(''); buildChips(); updateChrome(); });
   });
   amountEl.addEventListener('input', function () {
     var raw = amountEl.value.trim();
@@ -1280,10 +1571,12 @@ details.done > summary { color: var(--ink-2); font-weight: 600; justify-content:
     var acc = accEl.value || db.prefs.acc;
     var rec = { date: date, type: ui.formType, cat: cat, detail: detailEl.value.trim(), note: noteEl.value.trim(), acc: acc, amount: amount };
     var shift = +$('#pm').value; if (shift) rec.p = shiftYM(date, shift);
+    var pv = $('#paidWrap').hidden ? '' : $('#paid').value;
+    if (pv && pv !== date) rec.paid = pv; else if (!pv && !$('#paidWrap').hidden && ui.formType === 'THU') rec.pend = true;
     var msg;
     if (ui.editing) {
       var t = db.tx.filter(function (x) { return x.id === ui.editing; })[0];
-      if (t) { Object.assign(t, rec); if (!rec.p) delete t.p; }
+      if (t) { Object.assign(t, rec); if (!rec.p) delete t.p; if (!rec.paid) delete t.paid; if (!rec.pend) delete t.pend; }
       msg = 'Đã lưu thay đổi.';
     } else {
       db.tx.push(Object.assign({ id: uid(), ts: Date.now() }, rec));
@@ -1437,9 +1730,9 @@ details.done > summary { color: var(--ink-2); font-weight: 600; justify-content:
   }
 
   function buildCSV(sc) {
-    var rows = [['Ngày', 'Loại', 'Danh mục', 'Chi tiết', 'Ghi chú', 'Tài khoản', 'Số tiền', 'Tháng tính']];
+    var rows = [['Ngày', 'Loại', 'Danh mục', 'Chi tiết', 'Ghi chú', 'Tài khoản', 'Số tiền', 'Tháng tính', 'Ngày thực tế']];
     sc.list.forEach(function (t) {
-      rows.push([t.date, t.type, t.cat, t.detail, t.note, t.acc, t.amount, t.p && t.p !== t.date.slice(0, 7) ? t.p : '']);
+      rows.push([t.date, t.type, t.cat, t.detail, t.note, t.acc, t.amount, t.p && t.p !== t.date.slice(0, 7) ? t.p : '', t.pend ? 'chưa nhận' : (t.paid || '')]);
     });
     return '﻿' + toCSV(rows);
   }
@@ -1657,7 +1950,7 @@ details.done > summary { color: var(--ink-2); font-weight: 600; justify-content:
     if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
     return rows;
   }
-  var HEAD = { date: ['ngay', 'date'], type: ['loai', 'type'], cat: ['danh muc', 'category', 'nhom'], detail: ['chi tiet', 'detail'], note: ['ghi chu', 'note', 'noi dung'], acc: ['tai khoan', 'account', 'nguon'], amount: ['so tien', 'amount', 'tien'], p: ['thang tinh'] };
+  var HEAD = { date: ['ngay', 'date'], type: ['loai', 'type'], cat: ['danh muc', 'category', 'nhom'], detail: ['chi tiet', 'detail'], note: ['ghi chu', 'note', 'noi dung'], acc: ['tai khoan', 'account', 'nguon'], amount: ['so tien', 'amount', 'tien'], p: ['thang tinh'], paid: ['ngay thuc te', 'ngay tra tien'] };
   function importCSV(text) {
     var rows = parseCSV(text).filter(function (r) { return r.some(function (c) { return String(c).trim(); }); });
     if (!rows.length) throw new Error('Tệp trống.');
@@ -1675,6 +1968,8 @@ details.done > summary { color: var(--ink-2); font-weight: 600; justify-content:
       var type = norm(g('type')).indexOf('thu') === 0 ? 'THU' : 'CHI';
       var t = { id: uid(), ts: Date.now() + added, date: d, type: type, cat: g('cat') || 'khác', detail: g('detail'), note: g('note'), acc: g('acc') || db.prefs.acc, amount: amount, sample: false };
       if (/^\d{4}-\d{2}$/.test(g('p'))) t.p = g('p');
+      if (/^\d{4}-\d{2}-\d{2}$/.test(g('paid')) && g('paid') !== d) t.paid = g('paid');
+      else if (type === 'THU' && norm(g('paid')) === 'chua nhan') t.pend = true;
       if (have[key(t)]) { skipped++; return; }
       have[key(t)] = 1; db.tx.push(t); ensureCat(type, t.cat); ensureAcc(t.acc); added++;
     });
@@ -1689,6 +1984,8 @@ details.done > summary { color: var(--ink-2); font-weight: 600; justify-content:
       if (!c || have[c.id]) { skipped++; return; }
       have[c.id] = 1; db.tx.push(c); ensureCat(c.type, c.cat); ensureAcc(c.acc); added++;
     });
+    var haveS = {}; db.savings.forEach(function (x) { haveS[x.id] = 1; });
+    (d.savings || []).forEach(function (x) { var c = cleanSaving(x); if (!c || haveS[c.id]) return; haveS[c.id] = 1; db.savings.push(c); added++; });
     var haveD = {}; db.debts.forEach(function (x) { haveD[x.id] = 1; });
     (d.debts || []).forEach(function (x) {
       var c = cleanDebt(x); if (!c || haveD[c.id]) return;
@@ -1803,6 +2100,7 @@ details.done > summary { color: var(--ink-2); font-weight: 600; justify-content:
 
   /* ---------- bản cập nhật dữ liệu (mỗi bản chỉ áp dụng một lần) ---------- */
   function applyPatches() {
+    return;  // bản độc lập: không có bản cập nhật dữ liệu kèm theo
     if (!window.fetch) return;
     fetch('patches.json').then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(function (list) {
       if (!Array.isArray(list)) return;
@@ -1852,6 +2150,7 @@ details.done > summary { color: var(--ink-2); font-weight: 600; justify-content:
       meta: { v: 2, cats: d.cats, accs: d.accs, budgets: d.budgets, prefs: { acc: d.prefs.acc, cat: d.prefs.cat, debtDir: d.prefs.debtDir, patches: d.prefs.patches } },
       debts: { list: d.debts.slice().sort(function (a, b) { return a.date.localeCompare(b.date) || a.id.localeCompare(b.id); }) }
     };
+    if (d.savings.length) docs.sv = { list: d.savings.slice().sort(function (a, b) { return a.start.localeCompare(b.start) || a.id.localeCompare(b.id); }) };
     var by = {};
     d.tx.forEach(function (t) { var k = ymOf(t); (by[k] = by[k] || []).push(t); });
     Object.keys(by).forEach(function (k) { docs['m-' + k] = { ym: k, tx: by[k].sort(cmpTx) }; });
@@ -1859,7 +2158,7 @@ details.done > summary { color: var(--ink-2); font-weight: 600; justify-content:
   }
   function fromDocs(docs) {
     if (!docs.meta) return null;
-    var d = normalize({ cats: docs.meta.cats, accs: docs.meta.accs, budgets: docs.meta.budgets, prefs: docs.meta.prefs, debts: docs.debts && docs.debts.list, tx: [] });
+    var d = normalize({ cats: docs.meta.cats, accs: docs.meta.accs, budgets: docs.meta.budgets, prefs: docs.meta.prefs, debts: docs.debts && docs.debts.list, savings: docs.sv && docs.sv.list, tx: [] });
     Object.keys(docs).forEach(function (id) {
       if (id.indexOf('m-') !== 0 || !docs[id] || !Array.isArray(docs[id].tx)) return;
       docs[id].tx.forEach(function (t) { var c = cleanTx(t, 'ATM'); if (c) d.tx.push(c); });
@@ -1873,6 +2172,8 @@ details.done > summary { color: var(--ink-2); font-weight: 600; justify-content:
     local.tx.forEach(function (t) { if (t.id in have) remote.tx[have[t.id]] = t; else { remote.tx.push(t); added++; } });
     remote.debts.forEach(function (x, i) { hd[x.id] = i; });
     local.debts.forEach(function (x) { if (x.id in hd) remote.debts[hd[x.id]] = x; else { remote.debts.push(x); added++; } });
+    var hs = {}; remote.savings.forEach(function (x, i) { hs[x.id] = i; });
+    local.savings.forEach(function (x) { if (x.id in hs) remote.savings[hs[x.id]] = x; else { remote.savings.push(x); added++; } });
     remote.prefs.patches = remote.prefs.patches.concat((local.prefs.patches || []).filter(function (n) { return remote.prefs.patches.indexOf(n) < 0; }));
     ['CHI', 'THU'].forEach(function (k) { local.cats[k].forEach(function (c) { if (remote.cats[k].indexOf(c) < 0) remote.cats[k].push(c); }); });
     local.accs.forEach(function (a) { if (remote.accs.indexOf(a) < 0) remote.accs.push(a); });
@@ -1895,7 +2196,7 @@ details.done > summary { color: var(--ink-2); font-weight: 600; justify-content:
     if (first) applyPatches();
   }
   function firstSync(remote, docs) {
-    var localHasData = db.tx.length > 0 || db.debts.length > 0;
+    var localHasData = db.tx.length > 0 || db.debts.length > 0 || db.savings.length > 0;
     if (remote) {
       var merging = localHasData && (!wasSynced() || wasDirty()), base = fromDocs(docs);
       if (merging) mergeLocal(remote, db);
@@ -1980,4 +2281,5 @@ details.done > summary { color: var(--ink-2); font-weight: 600; justify-content:
 })();
 </script>
 
-</body></html>
+</body>
+</html>
